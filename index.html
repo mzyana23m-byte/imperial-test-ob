@@ -377,8 +377,10 @@ const $ = s => document.querySelector(s);
 const slides = [...document.querySelectorAll('.slide')];
 const nextB = $('#next'), backB = $('#back'), sndB = $('#snd');
 let cur = 0, done = new Set(), audioOn = true;
-try { const s = JSON.parse(localStorage.getItem('ig-onb') || '{}'); if (s.done) done = new Set(s.done); if (Number.isInteger(s.cur)) cur = Math.min(s.cur, slides.length - 1); } catch (e) {}
-const save = () => { try { localStorage.setItem('ig-onb', JSON.stringify({ cur, done: [...done] })); } catch (e) {} };
+/* always open on the welcome screen; remember only each client's checkmarks */
+const KEY = 'ig-onb:' + (new URLSearchParams(location.search).get('n') || '') + ':' + (location.search.split('c=')[1] || '').slice(-24);
+try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.done) done = new Set(s.done); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ done: [...done] })); } catch (e) {} };
 
 /* embeds */
 function frame(box, url, title) {
