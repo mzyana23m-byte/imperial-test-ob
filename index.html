@@ -135,7 +135,9 @@ h2 em,h1 em{font-style:italic}
 .copy{margin-left:8px;border:1px solid var(--line);background:#fff;border-radius:99px;font:600 11px Inter;padding:5px 11px;cursor:pointer;min-height:30px}
 .tip{margin:14px 4px 0;font-size:13px;color:var(--mute)}
 .vidw video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#e4e8f1}
+.slide h1[tabindex="-1"]:focus,.slide h2[tabindex="-1"]:focus{outline:none}
 .vidw wistia-player{display:block;border-radius:14px;overflow:hidden}
+.vidw wistia-player:not(:defined){background:#e4e8f1 center/contain no-repeat url(https://fast.wistia.com/embed/medias/hafq5l56nd/swatch);display:block;padding-top:56.25%;border-radius:14px}
 .rd{margin-top:14px}.rd summary{cursor:pointer;font:600 14px Inter;padding:10px 4px;min-height:44px;display:flex;align-items:center}
 .rd summary::after{content:"+";margin-left:10px;color:var(--acc);font-size:18px}
 
@@ -257,17 +259,22 @@ h2 em,h1 em{font-style:italic}
       <div>
         <p class="kick" data-r>Step 2 of 5</p>
         <h2 data-r style="--d:1">Join your <em>Slack</em> channel.</h2>
-        <p class="lead" data-r style="--d:2">This is where we talk. Your ad drafts land here for approval, and so do your weekly results.</p>
-        <div class="big" data-r style="--d:3"><a class="btn fill" id="slackBtn" href="#" target="_blank" rel="noopener">Invite me to Slack <span aria-hidden="true">›</span></a></div>
-        <p class="note" id="slackNote" style="margin-top:12px"></p>
+        <p class="lead" data-r style="--d:2">Check your email for an invite from <b>Slack</b> to join Imperial Growth. Click <b>Accept invitation</b> and you’re in your private channel with our team.</p>
+        <p class="lead" data-r style="--d:3;font-size:15px">No Slack yet? It’s free. The invite walks you through making an account. Stuck? Watch the 30-second video.</p>
       </div>
-      <div class="glass sl" data-r style="--d:2" aria-hidden="true">
-        <div class="hd"><span style="color:var(--mute)">#</span>imperial-your-business</div>
-        <div class="bd">
-          <div class="sm"><span class="av">I</span><div><b>Imperial Growth</b><time>9:02 AM</time><p>Welcome in. This channel is just for you and our team.</p></div></div>
-          <div class="sm"><span class="av">I</span><div><b>Imperial Growth</b><time>9:03 AM</time><p>Your first ad drafts will land here for your approval.</p></div></div>
-          <div class="sm"><span class="av y">You</span><div><b>You</b><time>9:10 AM</time><p>Sounds good. Excited to get going.</p></div></div>
-        </div>
+      <div class="glass panel" data-r style="--d:2">
+        <div id="slackVid" class="vidw"></div>
+        <details class="rd"><summary>Prefer to read the steps?</summary>
+        <ol class="ms">
+          <li><span>Open the email from <b>Slack</b> that says Imperial Growth invited you, then click <b>Accept invitation</b>.</span></li>
+          <li><span>New to Slack? Enter your <b>email</b> and click <b>Continue</b>.</span></li>
+          <li><span>Slack emails you a <b>6-digit code</b>. Type it in.</span></li>
+          <li><span>Name your Slack after your <b>business</b>. It’s free.</span></li>
+          <li><span>Click <b>Accept</b> to join your channel. Then get the <b>Slack app</b> on your phone and turn on notifications.</span></li>
+        </ol>
+        <p class="tip">No email from Slack? Check your spam folder, or message us and we’ll resend it.</p>
+        </details>
+        <div class="out" style="justify-content:flex-end"><button class="chk" data-done="2" type="button"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>I’ve joined</button></div>
       </div>
     </div>
   </section>
@@ -358,7 +365,7 @@ h2 em,h1 em{font-style:italic}
 const CONFIG = {
   contractEmbed: "",   // embed URL from PandaDoc / DocuSign / SignWell etc.
   contractLink:  "",   // normal link to the same agreement (opens in a new tab)
-  slackInvite:   "",   // Slack invite link
+  slackVideoWistia:"hafq5l56nd", // Wistia media ID for the "join Slack" video
   tallyId:       "gbGWqJ",
   metaBusinessId:"",   // Imperial Growth's Meta business portfolio ID
   metaVideoWistia:"",  // optional Wistia media ID for the Meta access video
@@ -410,8 +417,13 @@ $('#formAlt').href = formUrl;
 if (CONFIG.schedulerUrl) frame($('#calBox'), CONFIG.schedulerUrl, 'Book your kickoff call');
 else empty($('#calBox'), 'Your calendar goes here.', 'Booking link coming.');
 link($('#calAlt'), CONFIG.schedulerUrl, 'Open the calendar');
-if (CONFIG.slackInvite) $('#slackBtn').href = CONFIG.slackInvite;
-else { $('#slackBtn').removeAttribute('href'); $('#slackBtn').setAttribute('aria-disabled', 'true'); $('#slackNote').textContent = 'Invite link coming.'; }
+function wistia(box, id) {
+  if (!document.querySelector('script[src="https://fast.wistia.com/player.js"]')) { const sc = document.createElement('script'); sc.src = 'https://fast.wistia.com/player.js'; sc.async = true; document.head.appendChild(sc); }
+  const sm = document.createElement('script'); sm.src = 'https://fast.wistia.com/embed/' + id + '.js'; sm.type = 'module'; sm.async = true; document.head.appendChild(sm);
+  const wp = document.createElement('wistia-player'); wp.setAttribute('media-id', id); wp.setAttribute('aspect', '1.7777777777777777'); box.appendChild(wp);
+  wp.addEventListener('play', () => { A.duck = true; setVol(); }); wp.addEventListener('pause', () => { A.duck = false; setVol(); }); wp.addEventListener('end', () => { A.duck = false; setVol(); });
+}
+if (CONFIG.slackVideoWistia) wistia($('#slackVid'), CONFIG.slackVideoWistia);
 {
   const box = $('#metaVid');
   if (CONFIG.metaVideoWistia) {
