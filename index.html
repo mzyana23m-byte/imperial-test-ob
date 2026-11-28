@@ -370,7 +370,7 @@ const CONFIG = {
   metaBusinessId:"",   // Imperial Growth's Meta business portfolio ID
   metaVideoWistia:"",  // optional Wistia media ID for the Meta access video
   metaVideoUrl:  "https://files.leadconnectorhq.com/file/6b0a153897aa287f9363b70b/imperial-meta-access.mp4",
-  schedulerUrl:  ""    // Calendly / Cal.com / GHL booking link
+  schedulerUrl:  "https://api.leadconnectorhq.com/widget/booking/XY2MIiFinpZ0nEaaRudb"    // GHL booking calendar
 };
 
 const $ = s => document.querySelector(s);
@@ -416,7 +416,10 @@ if (contractOpen) {
 const formUrl = 'https://tally.so/r/' + CONFIG.tallyId;
 frame($('#formBox'), 'https://tally.so/embed/' + CONFIG.tallyId + '?alignLeft=1&hideTitle=1&transparentBackground=1', 'Tell us about your business');
 $('#formAlt').href = formUrl;
-if (CONFIG.schedulerUrl) frame($('#calBox'), CONFIG.schedulerUrl, 'Book your kickoff call');
+if (CONFIG.schedulerUrl) {
+  frame($('#calBox'), CONFIG.schedulerUrl, 'Book your kickoff call');
+  const cf = $('#calBox iframe'); cf.id = 'XY2MIiFinpZ0nEaaRudb_ig'; cf.allow = 'payment'; cf.loading = 'eager'; /* scrolls inside its box so it never pushes the page */
+}
 else empty($('#calBox'), 'Your calendar goes here.', 'Booking link coming.');
 link($('#calAlt'), CONFIG.schedulerUrl, 'Open the calendar');
 function wistia(box, id) {
